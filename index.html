@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiStream da Lumynix</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d0a14; color: #ece7ff; font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  header {
+    position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 12px 16px; background: #171126f2; border-bottom: 2px solid #9146ff; backdrop-filter: blur(6px);
+  }
+  h1 { font-size: 19px; letter-spacing: .4px; }
+  h1 span { color: #bf94ff; }
+  .add { display: flex; gap: 8px; flex: 1 1 340px; }
+  input[type=text] {
+    flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #4a3673; background: #221840; color: #fff;
+    font-size: 14px; outline: none;
+  }
+  input[type=text]:focus { border-color: #9146ff; }
+  button {
+    padding: 9px 14px; border-radius: 10px; border: 1px solid #4a3673; background: #2a1c4d; color: #ece7ff;
+    font-size: 13px; cursor: pointer; transition: .15s;
+  }
+  button:hover { background: #3b2568; }
+  button.primary { background: #9146ff; border-color: #9146ff; font-weight: 600; }
+  button.primary:hover { background: #a970ff; }
+  button.active { background: #9146ff; border-color: #bf94ff; }
+  .layouts { display: flex; gap: 6px; align-items: center; }
+  .layouts small { color: #a491cc; margin-right: 2px; }
+  .hint { width: 100%; font-size: 12px; color: #a491cc; }
+  main { padding: 14px; }
+  #grid { display: grid; gap: 12px; }
+  #grid[data-cols="1"] { grid-template-columns: 1fr; }
+  #grid[data-cols="2"] { grid-template-columns: repeat(2, 1fr); }
+  #grid[data-cols="3"] { grid-template-columns: repeat(3, 1fr); }
+  #grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) { #grid[data-cols="3"], #grid[data-cols="4"] { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { #grid { grid-template-columns: 1fr !important; } }
+  .card { background: #171126; border: 1px solid #3a2a63; border-radius: 14px; overflow: hidden; }
+  .card header, .card .bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 10px; background: #1e1538; border: none;
+  }
+  .card .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .name small { color: #a491cc; font-weight: 400; }
+  .card .tools { display: flex; gap: 6px; }
+  .card .tools button { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+  .card .remove:hover { background: #7a1f3d; border-color: #c93a5e; }
+  .frame { position: relative; aspect-ratio: 16/9; background: #000; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .empty {
+    text-align: center; padding: 70px 20px; color: #a491cc; border: 2px dashed #4a3673; border-radius: 16px;
+  }
+  .empty h2 { color: #ece7ff; margin-bottom: 10px; font-size: 20px; }
+  .empty p { margin: 4px 0; font-size: 14px; }
+  .empty code { background: #221840; padding: 2px 7px; border-radius: 6px; color: #d9c8ff; }
+  #chatDrawer {
+    position: fixed; top: 0; right: 0; height: 100vh; width: min(360px, 92vw); z-index: 20;
+    background: #171126; border-left: 2px solid #9146ff; transform: translateX(105%); transition: transform .2s;
+    display: flex; flex-direction: column;
+  }
+  #chatDrawer.open { transform: translateX(0); }
+  #chatDrawer .chead { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #3a2a63; }
+  #chatFrame { flex: 1; width: 100%; border: 0; }
+  .card:fullscreen { background: #000; display: flex; flex-direction: column; }
+  .card:fullscreen .frame { flex: 1; aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Multi<span>Stream</span> <small style="color:#a491cc;font-size:12px">@lumynix</small></h1>
+  <div class="add">
+    <input id="input" type="text" placeholder="Canal da Twitch, link do YouTube ou da Kick… ex: gaules">
+    <button id="addBtn" class="primary">+ Adicionar</button>
+  </div>
+  <div class="layouts">
+    <small>Grade:</small>
+    <button data-cols="1">1</button>
+    <button data-cols="2" class="active">2</button>
+    <button data-cols="3">3</button>
+    <button data-cols="4">4</button>
+    <button id="meuBtn" title="Adicionar meu canal">+ @raltsu170</button>
+    <button id="limparBtn" title="Remover todas as lives">Limpar</button>
+  </div>
+  <div class="hint">Cole <b>twitch.tv/nome</b>, <b>youtube.com/watch?v=...</b>, <b>kick.com/nome</b> ou só o <b>nome do canal</b> (vai pra Twitch). Sua lista fica salva neste navegador.</div>
+</header>
+
+<main>
+  <div id="grid" data-cols="2"></div>
+  <div id="empty" class="empty">
+    <h2>Nenhuma live ainda 🎬</h2>
+    <p>Adiciona um canal aí em cima pra começar a assistir várias ao mesmo tempo.</p>
+    <p>Exemplos: <code>gaules</code> · <code>twitch.tv/shroud</code> · <code>youtu.be/dQw4w9WgXcQ</code> · <code>kick.com/xqc</code></p>
+  </div>
+</main>
+
+<aside id="chatDrawer">
+  <div class="chead"><b id="chatTitle">Chat</b><button id="chatClose">Fechar ✕</button></div>
+  <iframe id="chatFrame" allowfullscreen></iframe>
+</aside>
+
+<script>
+const KEY = 'lumynix-multistream-v1';
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const input = document.getElementById('input');
+const drawer = document.getElementById('chatDrawer');
+const chatFrame = document.getElementById('chatFrame');
+const chatTitle = document.getElementById('chatTitle');
+let streams = [], cols = 2;
+
+function parse(raw) {
+  const t = (raw || '').trim();
+  if (!t) return null;
+  let m;
+  if ((m = t.match(/youtube\.com\/(?:watch\?v=|live\/|embed\/)([\w-]{6,})/)) || (m = t.match(/youtu\.be\/([\w-]{6,})/)))
+    return { type: 'youtube', id: m[1], label: '▶ ' + m[1] };
+  if ((m = t.match(/kick\.com\/([\w-]+)/)))
+    return { type: 'kick', id: m[1].toLowerCase(), label: '🟢 ' + m[1] };
+  if ((m = t.match(/twitch\.tv\/([\w-]+)/)))
+    return { type: 'twitch', id: m[1].toLowerCase(), label: '🟣 ' + m[1] };
+  if (/^[\w-]{11}$/.test(t) && /[-_]/.test(t) === false && /^[A-Za-z0-9_-]{11}$/.test(t) && t.length === 11 && !/^[a-z]+$/i.test(t))
+    return { type: 'youtube', id: t, label: '▶ ' + t };
+  if (/^@?[\w-]+$/.test(t))
+    return { type: 'twitch', id: t.replace(/^@/, '').toLowerCase(), label: '🟣 ' + t.replace(/^@/, '') };
+  return null;
+}
+
+const PARENT = location.hostname || 'localhost';
+function embedUrl(s) {
+  if (s.type === 'twitch') return 'https://player.twitch.tv/?channel=' + encodeURIComponent(s.id) + '&parent=' + encodeURIComponent(PARENT);
+  if (s.type === 'kick') return 'https://player.kick.com/' + encodeURIComponent(s.id);
+  return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(s.id) + '?rel=0';
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify({ streams, cols })); }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    streams = Array.isArray(d.streams) ? d.streams : [];
+    cols = [1, 2, 3, 4].includes(d.cols) ? d.cols : 2;
+  } catch { streams = []; cols = 2; }
+}
+
+function render() {
+  grid.dataset.cols = cols;
+  document.querySelectorAll('[data-cols]').forEach(b => b.classList.toggle('active', +b.dataset.cols === cols));
+  grid.innerHTML = '';
+  empty.style.display = streams.length ? 'none' : 'block';
+  streams.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.innerHTML = '';
+    name.textContent = s.label;
+    const tools = document.createElement('div');
+    tools.className = 'tools';
+    if (s.type === 'twitch') {
+      const chat = document.createElement('button');
+      chat.textContent = '💬 Chat';
+      chat.onclick = () => {
+        chatTitle.textContent = '💬 ' + s.id;
+        chatFrame.src = 'https://www.twitch.tv/embed/' + encodeURIComponent(s.id) + '/chat?parent=' + encodeURIComponent(PARENT) + '&darkpopout';
+        drawer.classList.add('open');
+      };
+      tools.appendChild(chat);
+    }
+    const full = document.createElement('button');
+    full.textContent = '⛶ Tela cheia';
+    full.onclick = () => { card.requestFullscreen && card.requestFullscreen(); };
+    tools.appendChild(full);
+    const rem = document.createElement('button');
+    rem.className = 'remove';
+    rem.textContent = '✕';
+    rem.title = 'Remover';
+    rem.onclick = () => { streams.splice(i, 1); save(); render(); };
+    tools.appendChild(rem);
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.append(name, tools);
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    const ifr = document.createElement('iframe');
+    ifr.src = embedUrl(s);
+    ifr.allowFullscreen = true;
+    ifr.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.appendChild(ifr);
+    card.append(bar, frame);
+    grid.appendChild(card);
+  });
+}
+
+function addFromText(txt) {
+  const s = parse(txt);
+  if (!s) { alert('Não entendi esse link 😅\nCola um canal da Twitch, um link do YouTube ou da Kick.'); return; }
+  if (streams.some(x => x.type === s.type && x.id === s.id)) { alert('Essa live já está na lista.'); return; }
+  streams.push(s);
+  save(); render();
+  input.value = ''; input.focus();
+}
+
+document.getElementById('addBtn').onclick = () => addFromText(input.value);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') addFromText(input.value); });
+document.getElementById('meuBtn').onclick = () => addFromText('twitch.tv/raltsu170');
+document.getElementById('limparBtn').onclick = () => { if (confirm('Remover todas as lives da lista?')) { streams = []; save(); render(); } };
+document.getElementById('chatClose').onclick = () => { drawer.classList.remove('open'); chatFrame.src = 'about:blank'; };
+document.querySelectorAll('[data-cols]').forEach(b => b.onclick = () => { cols = +b.dataset.cols; save(); render(); });
+
+load();
+render();
+</script>
+</body>
+</html>

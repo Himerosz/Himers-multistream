@@ -268,7 +268,7 @@ function drawDoll(canvas, img) {
     [4, 52, 4, 12, 8, 20],
   ];
   regions.forEach(r => {
-    try { ctx.drawImage(img, r[0] * k, r[1] * k, r[2] * k, r[3] * k, r[4] * S, r[5] * S, r[6] * S, r[7] * S); } catch (e) {}
+    try { ctx.drawImage(img, r[0] * k, r[1] * k, r[2] * k, r[3] * k, r[4] * S, r[5] * S, r[2] * S, r[3] * S); } catch (e) {}
   });
 }
 

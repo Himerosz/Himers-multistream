@@ -110,7 +110,6 @@
     <button id="addBtn" class="primary">+ Adicionar</button>
   </div>
   <button id="customBtn" class="primary">⚙ Personalizar</button>
-  <button id="meuBtn" title="Adicionar meu canal">+ @raltsu170</button>
   <div class="hint">Cole <b>twitch.tv/nome</b>, <b>youtube.com/watch?v=...</b>, <b>kick.com/nome</b> ou só o <b>nome do canal</b>. Tudo se salva sozinho neste navegador.</div>
 </header>
 
@@ -343,7 +342,6 @@ function addFromText(txt) {
 
 document.getElementById('addBtn').onclick = () => addFromText(input.value);
 input.addEventListener('keydown', e => { if (e.key === 'Enter') addFromText(input.value); });
-document.getElementById('meuBtn').onclick = () => addFromText('twitch.tv/raltsu170');
 document.getElementById('chatClose').onclick = () => { drawer.classList.remove('open'); chatFrame.src = 'about:blank'; };
 document.getElementById('customBtn').onclick = () => customDrawer.classList.add('open');
 document.getElementById('customClose').onclick = () => customDrawer.classList.remove('open');

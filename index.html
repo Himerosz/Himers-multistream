@@ -6,30 +6,30 @@
 <title>MultiStream da Lumynix</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0d0a14; color: #ece7ff; font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  body { background: #0a0a0a; color: #f7f3e8; font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
   header {
     position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    padding: 12px 16px; background: #171126f2; border-bottom: 2px solid #9146ff; backdrop-filter: blur(6px);
+    padding: 12px 16px; background: #101010f2; border-bottom: 2px solid #d4af37; backdrop-filter: blur(6px);
   }
   h1 { font-size: 19px; letter-spacing: .4px; }
-  h1 span { color: #bf94ff; }
+  h1 span { color: #f0d98c; }
   .add { display: flex; gap: 8px; flex: 1 1 340px; }
   input[type=text] {
-    flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #4a3673; background: #221840; color: #fff;
+    flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #6b5a2a; background: #161616; color: #fff;
     font-size: 14px; outline: none;
   }
-  input[type=text]:focus { border-color: #9146ff; }
+  input[type=text]:focus { border-color: #d4af37; }
   button {
-    padding: 9px 14px; border-radius: 10px; border: 1px solid #4a3673; background: #2a1c4d; color: #ece7ff;
+    padding: 9px 14px; border-radius: 10px; border: 1px solid #6b5a2a; background: #1c1c1c; color: #f7f3e8;
     font-size: 13px; cursor: pointer; transition: .15s;
   }
-  button:hover { background: #3b2568; }
-  button.primary { background: #9146ff; border-color: #9146ff; font-weight: 600; }
-  button.primary:hover { background: #a970ff; }
-  button.active { background: #9146ff; border-color: #bf94ff; }
+  button:hover { background: #2b2513; }
+  button.primary { background: #d4af37; border-color: #d4af37; font-weight: 600; }
+  button.primary:hover { background: #e8c766; }
+  button.active { background: #d4af37; border-color: #f0d98c; }
   .layouts { display: flex; gap: 6px; align-items: center; }
-  .layouts small { color: #a491cc; margin-right: 2px; }
-  .hint { width: 100%; font-size: 12px; color: #a491cc; }
+  .layouts small { color: #b3a284; margin-right: 2px; }
+  .hint { width: 100%; font-size: 12px; color: #b3a284; }
   main { padding: 14px; }
   #grid { display: grid; gap: 12px; }
   #grid[data-cols="1"] { grid-template-columns: 1fr; }
@@ -38,31 +38,31 @@
   #grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
   @media (max-width: 1100px) { #grid[data-cols="3"], #grid[data-cols="4"] { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 640px) { #grid { grid-template-columns: 1fr !important; } }
-  .card { background: #171126; border: 1px solid #3a2a63; border-radius: 14px; overflow: hidden; }
+  .card { background: #111111; border: 1px solid #5c4d21; border-radius: 14px; overflow: hidden; }
   .card header, .card .bar {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 7px 10px; background: #1e1538; border: none;
+    padding: 7px 10px; background: #181510; border: none;
   }
   .card .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card .name small { color: #a491cc; font-weight: 400; }
+  .card .name small { color: #b3a284; font-weight: 400; }
   .card .tools { display: flex; gap: 6px; }
   .card .tools button { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
   .card .remove:hover { background: #7a1f3d; border-color: #c93a5e; }
   .frame { position: relative; aspect-ratio: 16/9; background: #000; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .empty {
-    text-align: center; padding: 70px 20px; color: #a491cc; border: 2px dashed #4a3673; border-radius: 16px;
+    text-align: center; padding: 70px 20px; color: #b3a284; border: 2px dashed #6b5a2a; border-radius: 16px;
   }
-  .empty h2 { color: #ece7ff; margin-bottom: 10px; font-size: 20px; }
+  .empty h2 { color: #f7f3e8; margin-bottom: 10px; font-size: 20px; }
   .empty p { margin: 4px 0; font-size: 14px; }
-  .empty code { background: #221840; padding: 2px 7px; border-radius: 6px; color: #d9c8ff; }
+  .empty code { background: #161616; padding: 2px 7px; border-radius: 6px; color: #f0d98c; }
   #chatDrawer {
     position: fixed; top: 0; right: 0; height: 100vh; width: min(360px, 92vw); z-index: 20;
-    background: #171126; border-left: 2px solid #9146ff; transform: translateX(105%); transition: transform .2s;
+    background: #111111; border-left: 2px solid #d4af37; transform: translateX(105%); transition: transform .2s;
     display: flex; flex-direction: column;
   }
   #chatDrawer.open { transform: translateX(0); }
-  #chatDrawer .chead { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #3a2a63; }
+  #chatDrawer .chead { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #5c4d21; }
   #chatFrame { flex: 1; width: 100%; border: 0; }
   .card:fullscreen { background: #000; display: flex; flex-direction: column; }
   .card:fullscreen .frame { flex: 1; aspect-ratio: auto; }
@@ -70,7 +70,7 @@
 </head>
 <body>
 <header>
-  <h1>🎬 Multi<span>Stream</span> <small style="color:#a491cc;font-size:12px">@lumynix</small></h1>
+  <h1>🎬 Multi<span>Stream</span> <small style="color:#b3a284;font-size:12px">@lumynix</small></h1>
   <div class="add">
     <input id="input" type="text" placeholder="Canal da Twitch, link do YouTube ou da Kick… ex: gaules">
     <button id="addBtn" class="primary">+ Adicionar</button>

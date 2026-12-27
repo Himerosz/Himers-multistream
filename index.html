@@ -104,10 +104,14 @@
   #statusTxt { font-size: 12px; color: var(--muted); }
   #offlineTxt { font-size: 12px; color: var(--muted); width: 100%; }
 
-  #dolls { position: fixed; bottom: 58px; z-index: 5; display: flex; flex-wrap: wrap; max-width: 100vw; gap: 6px 10px; align-items: flex-end; align-content: flex-end; pointer-events: none; padding: 0 12px; }
+  .gearspin { display: inline-block; color: var(--accent); animation: gearspin 9s linear infinite; font-size: 24px; line-height: 1; vertical-align: middle; }
+  .gearspin.sm { font-size: 16px; }
+  .gearspin.rev { animation-direction: reverse; }
+  @keyframes gearspin { to { transform: rotate(360deg); } }
+  #dolls { position: fixed; bottom: 118px; z-index: 5; display: flex; flex-wrap: wrap; max-width: 100vw; gap: 6px 10px; align-items: flex-end; align-content: flex-end; pointer-events: none; padding: 0 12px; }
   #dolls.left { left: 0; } #dolls.right { right: 0; }
   .doll { text-align: center; }
-  .doll canvas { image-rendering: pixelated; display: block; }
+  .doll canvas { image-rendering: pixelated; display: block; max-height: 45vh; }
   .doll .dname { font-size: 11px; color: var(--accent2); text-shadow: 0 1px 3px #000, 0 0 6px #000; margin-top: 2px; }
 
   #customDrawer {
@@ -171,6 +175,7 @@
   <button id="playAllBtn">▶ Todos</button>
   <button id="pauseAllBtn">⏸ Todos</button>
   <button id="muteAllBtn">🔇 Sem som</button>
+  <span class="gearspin sm">⚙</span><span class="gearspin sm rev">⚙</span>
   <button id="resetSizesBtn">⤺ Repor tamanhos</button>
   <span class="spacer"></span>
   <span id="statusTxt"></span>
@@ -180,7 +185,7 @@
 <div id="dolls" class="left"></div>
 
 <aside id="customDrawer">
-  <div class="dhead"><b>⚙ Personalizar</b><button id="customClose">Fechar ✕</button></div>
+  <div class="dhead"><b><span class="gearspin sm">⚙</span> Personalizar</b><button id="customClose">Fechar ✕</button></div>
 
   <div class="sec">
     <h3>🎨 COR DO SITE</h3>
@@ -343,7 +348,7 @@ function renderStage() {
   if (!f) {
     const e = document.createElement('div');
     e.id = 'stageEmpty';
-    e.innerHTML = '<div><h2 style="color:var(--text);margin-bottom:8px">Nenhuma live ainda 🎬</h2><p>Adiciona um canal aí em cima e clica nele embaixo pra assistir aqui.</p></div>';
+    e.innerHTML = '<div><span class="gearspin" style="font-size:34px">⚙</span><h2 style="color:var(--text);margin:8px 0">Nenhuma live ainda 🎬</h2><p>Adiciona um canal aí em cima e clica nele embaixo pra assistir aqui.</p></div>';
     stage.appendChild(e);
     chatFrame.src = 'about:blank';
     chatTitle.textContent = 'Chat da transmissão';
